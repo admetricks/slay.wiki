@@ -1,8 +1,8 @@
 **Description**
 - This method flattens the schema structure so that it's easier to render in the templates (`parameters.def` and `responses.def`)
 - This method must be added to `/node_modules/widdershins/lib/common.js` in the `/docs` directory inside Clientela
+  - Remember to add the method to the module exports in the same `common.js` file.
 - It's ugly, but it works. Should be optimized for readability
-- Remember to add the method to the module exports in the same `common.js` file.
 
 **Why?**
 
