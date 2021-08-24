@@ -1,15 +1,25 @@
-This method must be added to `/node_modules/widdershins/lib/common.js` in the folder you're exporting the schema from (i.e. `clientela/docs/`)
-
-Remember to add it to the exports list as well.
+- This method must be added to `/node_modules/widdershins/lib/common.js` in the Clientela's doc folder (`/clientela/docs`) 
+  - It's ugly, but it works. Should be optimized for readability
+  - Remember to add the method to the module exports in the same `common.js` file.
+  - [ ] TODO: monkeypatch this file and upload it as a separate folder (to avoid depending on a local file only)
+  - [ ] TODO: Automate this export process with GitHub Actions (e.g.: push to Clientela master triggers and export and copy to Slay)
 
 <details>
-  <summary>View code</summary>
-  This method is fired in `parameters.def` and `responses.def`.
+  <summary>getBetterResponses method</summary>
+  
+  This method is fired in the `parameters.def` and `responses.def` templates (see /clientela/docs).
+  
   <pre>
+    /**
+    * @method
+    * @description Return a better representation of the schema,
+    * which includes flattening each into a 1-dim array 
+    * @returns endpoint[]
+    */
     function getBetterResponses(schema, isRequestSchema) {
       let result = [];
       let requiredParams = [];
-  
+
       function builder(attr, depth = 0) {
         const _getRequiredParams = (attr) => {
           const { schema = {}, items } = attr;
@@ -22,24 +32,24 @@ Remember to add it to the exports list as well.
           }
           return [];
         };
-  
+
         const {
           name = "body",
           schema = {},
           type = schema.type || schema.originalType,
         } = attr;
-  
+
         requiredParams = [...requiredParams, ..._getRequiredParams(schema)];
-  
+
         result.push({
           depth,
           description: schema.description,
           name,
           type,
         });
-  
+
         depth++;
-  
+
         switch (type) {
           case "object":
             const properties = schema.properties
@@ -47,7 +57,7 @@ Remember to add it to the exports list as well.
               : schema.schema
               ? schema.schema.properties
               : {};
-  
+
             Object.entries(properties).forEach(([key, param]) => {
               if (!param.type) {
                 param = {
@@ -81,7 +91,7 @@ Remember to add it to the exports list as well.
                 });
                 return;
               }
-  
+
               builder({ schema: property, name: key }, depth);
             });
             break;
@@ -95,27 +105,26 @@ Remember to add it to the exports list as well.
         }
         return result;
       }
-  
+
       function markRequiredParams(paramList = []) {
         return paramList.map((param) => ({
           ...param,
           required: requiredParams.includes(param.name),
         }));
       }
-  
+
       const queryParams = Array.from(schema).filter(
         (param) => param.in === "query"
       );
-  
+
       if (queryParams.length) {
         result = queryParams;
       } else {
         schema = isRequestSchema ? schema[0] : schema;
         builder({ schema }, 0);
       }
-  
+
       return markRequiredParams(result);
     }
   </pre>
 </details>
-
