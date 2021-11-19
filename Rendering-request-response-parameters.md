@@ -134,6 +134,10 @@ This is hard to render accurately as each case (e.g. primitive vs. non-primitive
       builder({ schema }, 0);
     }
 
-    return markRequiredParams(result);
+    if (requiredParams.length) {
+        return markRequiredParams(result);
+    } else {
+        return result;
+    }
   }</pre>
 </details>
