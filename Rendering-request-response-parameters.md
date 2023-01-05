@@ -34,23 +34,20 @@ This is hard to render accurately as each case (e.g. primitive vs. non-primitive
       const _getRequiredParams = (attr) => {
         const { schema = {}, items } = attr;
         if (schema.required) {
-          return schema.required;
-        } else if (items) {
+            return schema.required;
+        } else if (items && items.required) {
           return items.required;
         } else if (Array.isArray(attr.required)) {
           return attr.required;
         }
         return [];
       };
-
       const {
         name = "body",
         schema = {},
         type = schema.type || schema.originalType,
       } = attr;
-
       requiredParams = [...requiredParams, ..._getRequiredParams(schema)];
-
       result.push({
         depth,
         description: schema.description,
@@ -67,7 +64,6 @@ This is hard to render accurately as each case (e.g. primitive vs. non-primitive
             : schema.schema
             ? schema.schema.properties
             : {};
-
           Object.entries(properties).forEach(([key, param]) => {
             if (!param.type) {
               param = {
@@ -80,30 +76,32 @@ This is hard to render accurately as each case (e.g. primitive vs. non-primitive
           });
           break;
         case "array":
-          Object.entries(schema.items.properties).forEach(([key, property]) => {
-            if (!property.type) {
-              return builder(
-                {
-                  name: key,
-                  schema: {
-                    description: property.description,
-                    name: key,
-                    properties: property.allOf[0].properties,
-                    type: "object",
-                  },
-                  type: "object",
-                },
-                depth
-              );
-            } else if (property.allOf) {
-              property.allOf.forEach((param) => {
-                builder({ schema: param, name: schema.name, required }, depth);
-              });
-              return;
-            }
+            if(schema.items.properties){
+                Object.entries(schema.items.properties).forEach(([key, property]) => {
+                    if (!property.type) {
+                      return builder(
+                        {
+                          name: key,
+                          schema: {
+                            description: property.description,
+                            name: key,
+                            properties: property.allOf[0].properties,
+                            type: "object",
+                          },
+                          type: "object",
+                        },
+                        depth
+                      );
+                    } else if (property.allOf) {
+                      property.allOf.forEach((param) => {
+                        builder({ schema: param, name: schema.name, required }, depth);
+                      });
+                      return;
+                    }
 
-            builder({ schema: property, name: key }, depth);
-          });
+                    builder({ schema: property, name: key }, depth);
+              });
+            }
           break;
         default:
           // Primitive schemas
@@ -139,5 +137,6 @@ This is hard to render accurately as each case (e.g. primitive vs. non-primitive
     } else {
         return result;
     }
-  }</pre>
+}
+</pre>
 </details>
